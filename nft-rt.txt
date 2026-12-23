@@ -1,0 +1,127 @@
+BUG: KASAN: slab-out-of-bounds in nft_rt_get_eval+0x18c/0x5d0
+Read of size 4 at addr ff1100000498ebd8 by task python3/260
+CPU: 1 UID: 1000 PID: 260 Comm: python3 Not tainted 7.4.0-rc7 #1 PREEMPT(lazy) 
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <IRQ>
+ dump_stack_lvl+0x66/0xa0
+ print_report+0xd0/0x630
+ ? nft_rt_get_eval+0x18c/0x5d0
+ ? __virt_addr_valid+0x189/0x300
+ ? nft_rt_get_eval+0x18c/0x5d0
+ kasan_report+0xe4/0x120
+ ? nft_rt_get_eval+0x18c/0x5d0
+ nft_rt_get_eval+0x18c/0x5d0
+ ? __pfx_nft_rt_get_eval+0x10/0x10
+ ? __lock_acquire+0x570/0x1b00
+ ? __lock_acquire+0x570/0x1b00
+ ? nft_meta_get_eval+0x115/0x610
+ nft_do_chain+0x1ca/0xad0
+ ? __pfx_nft_do_chain+0x10/0x10
+ ? lock_acquire+0x18d/0x300
+ ? lock_acquire+0x110/0x300
+ ? lock_acquire+0x110/0x300
+ ? rcu_is_watching+0x21/0x50
+ nft_do_chain_inet_ingress+0x2f1/0x780
+ ? __pfx_nft_do_chain_inet_ingress+0x10/0x10
+ ? __lock_acquire+0x570/0x1b00
+ ? rcu_lockdep_current_cpu_online+0x63/0xb0
+ ? lock_acquire+0x18d/0x300
+ ? __netif_receive_skb_core.constprop.0+0x113c/0x1890
+ ? __pfx_nft_do_chain_inet_ingress+0x10/0x10
+ nf_hook_slow+0x75/0x150
+ __netif_receive_skb_core.constprop.0+0x1230/0x1890
+ ? __pfx_stack_trace_save+0x10/0x10
+ ? __pfx___netif_receive_skb_core.constprop.0+0x10/0x10
+ ? add_lock_to_list+0x2c/0x1b0
+ ? process_backlog+0x17f/0x890
+ __netif_receive_skb_one_core+0x96/0x130
+ ? __pfx___netif_receive_skb_one_core+0x10/0x10
+ ? lock_release+0xc6/0x280
+ process_backlog+0x27c/0x890
+ ? process_backlog+0xb6/0x890
+ __napi_poll.constprop.0+0x58/0x340
+ net_rx_action+0x5b9/0x720
+ ? __pfx_net_rx_action+0x10/0x10
+ ? rcu_core+0x811/0x1390
+ ? __rcu_read_unlock+0x50/0x2d0
+ ? sched_balance_domains+0x210/0x6b0
+ ? handle_softirqs+0x15f/0x6c0
+ handle_softirqs+0x18a/0x6c0
+ ? __pfx_handle_softirqs+0x10/0x10
+ ? idle_cpu+0x40/0x70
+ ? __dev_queue_xmit+0x536/0x1fe0
+ do_softirq+0x46/0xa0
+ </IRQ>
+ <TASK>
+ __local_bh_enable_ip+0xcf/0xf0
+ ? __dev_queue_xmit+0x536/0x1fe0
+ __dev_queue_xmit+0x54b/0x1fe0
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? lock_acquire+0x18d/0x300
+ ? ip_finish_output2+0x3d1/0xe00
+ ? find_held_lock+0x2b/0x80
+ ip_finish_output2+0x3d1/0xe00
+ ? ip_dst_mtu_maybe_forward+0x19b/0x3f0
+ ? __pfx_ip_dst_mtu_maybe_forward+0x10/0x10
+ ? __pfx_ip_finish_output2+0x10/0x10
+ ip_output+0x140/0x4d0
+ ? __pfx_ip_output+0x10/0x10
+ ? __pfx_ip_generic_getfrag+0x10/0x10
+ ? __pfx_ip_make_skb+0x10/0x10
+ ip_send_skb+0xf5/0x110
+ udp_send_skb+0x45f/0x5e0
+ udp_sendmsg+0xc7b/0x1420
+ ? __pfx_udp_sendmsg+0x10/0x10
+ ? lock_release+0xc6/0x280
+ ? inet_autobind+0x81/0xa0
+ ? inet_send_prepare+0xfa/0x1f0
+ __sys_sendto+0x2c2/0x300
+ ? __pfx___sys_sendto+0x10/0x10
+ ? find_held_lock+0x2b/0x80
+ ? lock_release+0xc6/0x280
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7fd659569f77
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+RSP: 002b:00007ffda21d02e8 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 00007ffda21d03a8 RCX: 00007fd659569f77
+RDX: 0000000000000040 RSI: 00007fd658eeb690 RDI: 0000000000000003
+RBP: 00007ffda21d0300 R08: 00007ffda21d0420 R09: 0000000000000010
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+ </TASK>
+Allocated by task 260:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ __kasan_slab_alloc+0x6e/0x70
+ kmem_cache_alloc_noprof+0x1e2/0x5b0
+ dst_alloc+0x52/0x250
+ rt_dst_alloc+0x33/0x180
+ ip_route_output_key_hash_rcu+0x714/0x1050
+ ip_route_output_key_hash+0xdc/0x1f0
+ ip_route_output_flow+0x21/0xa0
+ udp_sendmsg+0xdcd/0x1420
+ __sys_sendto+0x2c2/0x300
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+The buggy address belongs to the object at ff1100000498eb00
+ which belongs to the cache rtable of size 176
+The buggy address is located 40 bytes to the right of
+ allocated 176-byte region [ff1100000498eb00, ff1100000498ebb0)
+The buggy address belongs to the physical page:
+page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xff1100000498ec00 pfn:0x498e
+flags: 0x80000000000200(workingset|node=0|zone=1)
+page_type: f5(slab)
+raw: 0080000000000200 ff110000043d0280 ff11000004c6a888 ff11000004c6a888
+raw: ff1100000498ec00 000000020010000c 00000000f5000000 0000000000000000
+page dumped because: kasan: bad access detected
+Memory state around the buggy address:
+ ff1100000498ea80: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+ ff1100000498eb00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>ff1100000498eb80: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+                                                    ^
+ ff1100000498ec00: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+ ff1100000498ec80: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc

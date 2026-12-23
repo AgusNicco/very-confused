@@ -1,0 +1,203 @@
+BUG: KASAN: slab-out-of-bounds in tnl_update_pmtu+0x3b1/0x730
+Read of size 4 at addr ff110000184226d8 by task python3/263
+
+CPU: 1 UID: 1000 PID: 263 Comm: python3 Not tainted 7.4.0-rc7 #1 PREEMPT(lazy)
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <IRQ>
+ dump_stack_lvl+0x66/0xa0
+ print_report+0xd0/0x630
+ ? tnl_update_pmtu+0x3b1/0x730
+ ? __virt_addr_valid+0x189/0x300
+ ? tnl_update_pmtu+0x3b1/0x730
+ kasan_report+0xe4/0x120
+ ? tnl_update_pmtu+0x3b1/0x730
+ tnl_update_pmtu+0x3b1/0x730
+ ip_tunnel_xmit+0x5ff/0x1750
+ ? __irq_alloc_descs+0x3f6/0x430
+ ? entry_SYSCALL_64_after_hwframe+0x47/0x7f
+ ? __pfx_ip_tunnel_xmit+0x10/0x10
+ ? mark_held_locks+0x40/0x70
+ ? kasan_quarantine_put+0x6f/0x1c0
+ ? lockdep_hardirqs_on_prepare+0xa9/0x190
+ ? trace_hardirqs_on+0x18/0x120
+ ? pskb_expand_head+0x20e/0x560
+ ? kfree+0x161/0x570
+ __gre_xmit+0x3b1/0x5a0
+ ? __pfx___gre_xmit+0x10/0x10
+ gre_tap_xmit+0x276/0x390
+ ? __pfx_gre_tap_xmit+0x10/0x10
+ ? lock_is_held_type+0x8f/0x100
+ dev_hard_start_xmit+0x10c/0x390
+ sch_direct_xmit+0x12c/0x770
+ ? __lock_acquire+0x570/0x1b00
+ ? __pfx_sch_direct_xmit+0x10/0x10
+ ? __kasan_mempool_unpoison_object+0x120/0x1b0
+ ? lock_acquire+0x18d/0x300
+ ? __dev_queue_xmit+0x1378/0x1fe0
+ ? __pfx_do_raw_spin_trylock+0x10/0x10
+ ? qdisc_pkt_len_segs_init+0x24b/0x3a0
+ __dev_queue_xmit+0x148d/0x1fe0
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? stack_trace_save+0x93/0xd0
+ ? __pfx_stack_trace_save+0x10/0x10
+ ? ovs_lookup_vport+0x4e/0x80
+ ? ovs_vport_send+0x116/0x390
+ do_execute_actions+0x29c9/0x2ed0
+ ? _find_first_zero_bit+0x2c/0x50
+ ? __pfx_do_execute_actions+0x10/0x10
+ ? lock_acquire+0x18d/0x300
+ ? do_raw_spin_lock+0x10f/0x1b0
+ ? __pfx_do_raw_spin_lock+0x10/0x10
+ ? find_held_lock+0x2b/0x80
+ ovs_execute_actions+0x7d/0x1f0
+ ? lock_is_held_type+0x8f/0x100
+ ovs_dp_process_packet+0x16a/0x320
+ ? __pfx_ovs_dp_process_packet+0x10/0x10
+ ? check_header+0x2d/0x80
+ ? __asan_memset+0x23/0x50
+ ? ovs_ct_update_key.isra.0+0x9b/0x5a0
+ ovs_vport_receive+0x14b/0x1f0
+ ? __pfx_ovs_vport_receive+0x10/0x10
+ ? __lock_acquire+0x570/0x1b00
+ ? lock_is_held_type+0x8f/0x100
+ netdev_frame_hook+0x1d3/0x320
+ ? __pfx_netdev_frame_hook+0x10/0x10
+ __netif_receive_skb_core.constprop.0+0x379/0x1890
+ ? lock_acquire+0x18d/0x300
+ ? __fl_lookup+0xb7/0x530
+ ? find_held_lock+0x2b/0x80
+ ? lock_release+0xc6/0x280
+ ? __pfx___netif_receive_skb_core.constprop.0+0x10/0x10
+ ? __rcu_read_unlock+0x50/0x2d0
+ ? __fl_lookup+0x24c/0x530
+ __netif_receive_skb_one_core+0x96/0x130
+ ? __pfx___netif_receive_skb_one_core+0x10/0x10
+ netif_receive_skb+0xe3/0x430
+ ? __pfx_netif_receive_skb+0x10/0x10
+ tcf_mirred_to_dev+0x52c/0x7f0
+ tcf_mirred_act+0x499/0x9c0
+ ? __pfx_tcf_pedit_act+0x10/0x10
+ ? __pfx_tcf_mirred_act+0x10/0x10
+ ? __update_load_avg_se+0xd3/0x6f0
+ tcf_action_exec+0xc7/0x420
+ fl_classify+0x3a0/0x400
+ ? __pfx_fl_classify+0x10/0x10
+ ? rcu_is_watching+0x21/0x50
+ ? update_group_capacity+0x33f/0x420
+ ? cpu_util.constprop.0+0xff/0x310
+ ? idle_cpu+0x57/0x70
+ ? __kasan_check_byte+0x13/0x50
+ __tcf_classify.constprop.0+0x10d/0x380
+ tcf_classify+0x69/0x90
+ ? __pfx_tcf_classify+0x10/0x10
+ ? lock_acquire+0x110/0x300
+ ? rcu_is_watching+0x21/0x50
+ ? rcu_lockdep_current_cpu_online+0x63/0xb0
+ tc_run+0x263/0x330
+ ? __pfx_tc_run+0x10/0x10
+ ? __kernel_text_address+0x12/0x40
+ ? qdisc_pkt_len_segs_init+0x24b/0x3a0
+ ? lock_is_held_type+0x8f/0x100
+ __netif_receive_skb_core.constprop.0+0x99e/0x1890
+ ? __pfx_stack_trace_save+0x10/0x10
+ ? __pfx___netif_receive_skb_core.constprop.0+0x10/0x10
+ ? _find_first_zero_bit+0x2c/0x50
+ ? add_lock_to_list+0x2c/0x1b0
+ ? process_backlog+0x17f/0x890
+ __netif_receive_skb_one_core+0x96/0x130
+ ? __pfx___netif_receive_skb_one_core+0x10/0x10
+ ? lock_release+0xc6/0x280
+ process_backlog+0x27c/0x890
+ ? process_backlog+0xb6/0x890
+ __napi_poll.constprop.0+0x58/0x340
+ net_rx_action+0x5b9/0x720
+ ? __pfx_net_rx_action+0x10/0x10
+ ? hrtimer_bases_first+0xb7/0xf0
+ ? ktime_get_update_offsets_now+0xd0/0x2a0
+ ? handle_softirqs+0x15f/0x6c0
+ handle_softirqs+0x18a/0x6c0
+ ? __pfx_handle_softirqs+0x10/0x10
+ ? do_raw_spin_unlock+0x9a/0x100
+ ? idle_cpu+0x57/0x70
+ ? __dev_queue_xmit+0x536/0x1fe0
+ do_softirq+0x46/0xa0
+ </IRQ>
+ <TASK>
+ __local_bh_enable_ip+0xcf/0xf0
+ ? __dev_queue_xmit+0x536/0x1fe0
+ __dev_queue_xmit+0x54b/0x1fe0
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? lock_acquire+0x18d/0x300
+ ? ip_finish_output2+0x3d1/0xe00
+ ? find_held_lock+0x2b/0x80
+ ip_finish_output2+0x3d1/0xe00
+ ? ip_dst_mtu_maybe_forward+0x19b/0x3f0
+ ? __pfx_ip_dst_mtu_maybe_forward+0x10/0x10
+ ? __pfx_ip_finish_output2+0x10/0x10
+ ip_output+0x140/0x4d0
+ ? __pfx_ip_output+0x10/0x10
+ ? __pfx_ip_generic_getfrag+0x10/0x10
+ ? __pfx_ip_make_skb+0x10/0x10
+ ip_send_skb+0xf5/0x110
+ udp_send_skb+0x45f/0x5e0
+ udp_sendmsg+0xc7b/0x1420
+ ? __pfx_udp_sendmsg+0x10/0x10
+ ? lock_release+0xc6/0x280
+ ? inet_autobind+0x81/0xa0
+ ? inet_send_prepare+0xfa/0x1f0
+ __sys_sendto+0x2c2/0x300
+ ? __pfx___sys_sendto+0x10/0x10
+ ? __pfx_hrtimer_nanosleep+0x10/0x10
+ ? get_timespec64+0xc0/0x120
+ ? ksys_write+0xe7/0x170
+ ? __pfx_ksys_write+0x10/0x10
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f04f241bf77
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+RSP: 002b:00007ffd5bc10228 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 00007ffd5bc102e8 RCX: 00007f04f241bf77
+RDX: 0000000000000040 RSI: 00007f04f1c40de0 RDI: 0000000000000004
+RBP: 00007ffd5bc10240 R08: 00007ffd5bc10360 R09: 0000000000000010
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+ </TASK>
+
+Allocated by task 263:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ __kasan_slab_alloc+0x6e/0x70
+ kmem_cache_alloc_noprof+0x1e2/0x5b0
+ dst_alloc+0x52/0x250
+ rt_dst_alloc+0x33/0x180
+ ip_route_output_key_hash_rcu+0x714/0x1050
+ ip_route_output_key_hash+0xdc/0x1f0
+ ip_route_output_flow+0x21/0xa0
+ udp_sendmsg+0xdcd/0x1420
+ __sys_sendto+0x2c2/0x300
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+The buggy address belongs to the object at ff11000018422600
+ which belongs to the cache rtable of size 176
+The buggy address is located 40 bytes to the right of
+ allocated 176-byte region [ff11000018422600, ff110000184226b0)
+
+The buggy address belongs to the physical page:
+page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xff11000018422800 pfn:0x18422
+flags: 0x80000000000200(workingset|node=0|zone=1)
+page_type: f5(slab)
+raw: 0080000000000200 ff110000043cd280 ff110000043b9888 ff110000043b9888
+raw: ff11000018422800 0000000200100008 00000000f5000000 0000000000000000
+page dumped because: kasan: bad access detected
+
+Memory state around the buggy address:
+ ff11000018422580: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+ ff11000018422600: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>ff11000018422680: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+                                                    ^
+ ff11000018422700: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ ff11000018422780: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc

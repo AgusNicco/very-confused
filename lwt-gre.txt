@@ -1,0 +1,123 @@
+BUG: KASAN: slab-out-of-bounds in tnl_update_pmtu+0x3b1/0x730
+Read of size 4 at addr ff1100001514a6d8 by task python3/258
+CPU: 0 UID: 0 PID: 258 Comm: python3 Not tainted 7.4.0-rc7 #1 PREEMPT(lazy) 
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <TASK>
+ dump_stack_lvl+0x66/0xa0
+ print_report+0xd0/0x630
+ ? tnl_update_pmtu+0x3b1/0x730
+ ? __virt_addr_valid+0x189/0x300
+ ? tnl_update_pmtu+0x3b1/0x730
+ kasan_report+0xe4/0x120
+ ? tnl_update_pmtu+0x3b1/0x730
+ tnl_update_pmtu+0x3b1/0x730
+ ip_tunnel_xmit+0x5ff/0x1750
+ ? suspend_devices_and_enter+0xc76/0xf80
+ ? __pfx_ip_tunnel_xmit+0x10/0x10
+ ? do_csum+0x90/0x150
+ __gre_xmit+0x3b1/0x5a0
+ ? __pfx___gre_xmit+0x10/0x10
+ ? validate_xmit_xfrm+0x2d/0x720
+ ipgre_xmit+0x43a/0x580
+ ? __pfx_ipgre_xmit+0x10/0x10
+ ? lock_is_held_type+0x8f/0x100
+ dev_hard_start_xmit+0x10c/0x390
+ __dev_queue_xmit+0xf9f/0x1fe0
+ ? kasan_save_free_info+0x3b/0x60
+ ? __kasan_slab_free+0x57/0x80
+ ? kfree+0x161/0x570
+ ? bpf_lwt_push_ip_encap+0x503/0xa90
+ ? bpf_lwt_xmit_push_encap+0x2b/0x40
+ ? bpf_prog_518aabd62c7cb9ae_prog+0x5c/0x79
+ ? run_lwt_bpf.isra.0+0x272/0x600
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? ip_output+0x140/0x4d0
+ ? ip_send_skb+0xf5/0x110
+ ? udp_send_skb+0x45f/0x5e0
+ ? udp_sendmsg+0xc00/0x1420
+ ? __sys_sendto+0x2c2/0x300
+ ? do_syscall_64+0xfc/0x5f0
+ ? entry_SYSCALL_64_after_hwframe+0x77/0x7f
+ ? kasan_quarantine_put+0xbc/0x1c0
+ __bpf_redirect+0x3a9/0x630
+ skb_do_redirect+0x5e1/0x1e90
+ ? pskb_expand_head+0x2cd/0x560
+ ? __pfx_skb_do_redirect+0x10/0x10
+ ? __pfx_pskb_expand_head+0x10/0x10
+ ? __might_fault+0x67/0xb0
+ ? __asan_memcpy+0x3c/0x60
+ ? bpf_lwt_push_ip_encap+0x43e/0xa90
+ ? __asan_memset+0x23/0x50
+ ? bpf_redirect+0x66/0xb0
+ run_lwt_bpf.isra.0+0x4e5/0x600
+ ? __pfx_run_lwt_bpf.isra.0+0x10/0x10
+ ? __lock_acquire+0x570/0x1b00
+ ? lock_acquire+0x18d/0x300
+ ? lwtunnel_xmit+0xb4/0x370
+ bpf_xmit+0xb3/0x1d0
+ lwtunnel_xmit+0x16e/0x370
+ ip_finish_output2+0x5ff/0xe00
+ ? ip_dst_mtu_maybe_forward+0x19b/0x3f0
+ ? __pfx_ip_dst_mtu_maybe_forward+0x10/0x10
+ ? __pfx_ip_finish_output2+0x10/0x10
+ ip_output+0x140/0x4d0
+ ? __pfx_ip_output+0x10/0x10
+ ? __pfx_ip_generic_getfrag+0x10/0x10
+ ? __pfx_ip_make_skb+0x10/0x10
+ ip_send_skb+0xf5/0x110
+ udp_send_skb+0x45f/0x5e0
+ udp_sendmsg+0xc7b/0x1420
+ ? __pfx_udp_sendmsg+0x10/0x10
+ ? lock_release+0xc6/0x280
+ ? inet_autobind+0x81/0xa0
+ ? inet_send_prepare+0xfa/0x1f0
+ __sys_sendto+0x2c2/0x300
+ ? __pfx___sys_sendto+0x10/0x10
+ ? find_held_lock+0x2b/0x80
+ ? lock_release+0xc6/0x280
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f8b7948df77
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+RSP: 002b:00007fffbede7cb8 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 00007fffbede7d78 RCX: 00007f8b7948df77
+RDX: 0000000000000040 RSI: 00007f8b78e0f690 RDI: 0000000000000003
+RBP: 00007fffbede7cd0 R08: 00007fffbede7df0 R09: 0000000000000010
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+ </TASK>
+Allocated by task 258:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ __kasan_slab_alloc+0x6e/0x70
+ kmem_cache_alloc_noprof+0x1e2/0x5b0
+ dst_alloc+0x52/0x250
+ rt_dst_alloc+0x33/0x180
+ ip_route_output_key_hash_rcu+0x714/0x1050
+ ip_route_output_key_hash+0xdc/0x1f0
+ ip_route_output_flow+0x21/0xa0
+ udp_sendmsg+0xdcd/0x1420
+ __sys_sendto+0x2c2/0x300
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+The buggy address belongs to the object at ff1100001514a600
+ which belongs to the cache rtable of size 176
+The buggy address is located 40 bytes to the right of
+ allocated 176-byte region [ff1100001514a600, ff1100001514a6b0)
+The buggy address belongs to the physical page:
+page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xff1100001514a800 pfn:0x1514a
+flags: 0x80000000000200(workingset|node=0|zone=1)
+page_type: f5(slab)
+raw: 0080000000000200 ff11000004cea280 ff11000004cd2888 ff11000004cd2888
+raw: ff1100001514a800 0000000200100008 00000000f5000000 0000000000000000
+page dumped because: kasan: bad access detected
+Memory state around the buggy address:
+ ff1100001514a580: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+ ff1100001514a600: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>ff1100001514a680: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+                                                    ^
+ ff1100001514a700: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ ff1100001514a780: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc

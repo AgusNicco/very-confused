@@ -1,0 +1,108 @@
+BUG: KASAN: slab-out-of-bounds in tnl_update_pmtu+0x3b1/0x730
+Read of size 4 at addr ff110000141d36d8 by task python3/263
+
+CPU: 1 UID: 1000 PID: 263 Comm: python3 Not tainted 7.4.0-rc7 #1 PREEMPT(lazy)
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <TASK>
+ dump_stack_lvl+0x66/0xa0
+ print_report+0xd0/0x630
+ ? tnl_update_pmtu+0x3b1/0x730
+ ? __virt_addr_valid+0x189/0x300
+ ? tnl_update_pmtu+0x3b1/0x730
+ kasan_report+0xe4/0x120
+ ? tnl_update_pmtu+0x3b1/0x730
+ tnl_update_pmtu+0x3b1/0x730
+ ip_tunnel_xmit+0x5ff/0x1750
+ ? __pfx_ip_tunnel_xmit+0x10/0x10
+ ? stack_depot_save_flags+0x41e/0x980
+ ? _raw_spin_unlock_irqrestore+0x45/0x60
+ __gre_xmit+0x3b1/0x5a0
+ ? __pfx___gre_xmit+0x10/0x10
+ ? validate_xmit_xfrm+0x2d/0x720
+ ipgre_xmit+0x43a/0x580
+ ? __pfx_ipgre_xmit+0x10/0x10
+ ? tc_run+0x263/0x330
+ ? lock_is_held_type+0x8f/0x100
+ dev_hard_start_xmit+0x10c/0x390
+ __dev_queue_xmit+0xf9f/0x1fe0
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? find_held_lock+0x2b/0x80
+ ? __local_bh_enable_ip+0x8a/0xf0
+ ? lockdep_hardirqs_on_prepare+0xdc/0x190
+ ? trace_hardirqs_on+0x18/0x120
+ ? ___neigh_create+0x1069/0x1270
+ ? __local_bh_enable_ip+0x8a/0xf0
+ ? ___neigh_create+0x1069/0x1270
+ ? __pfx____neigh_create+0x10/0x10
+ ? ip_dst_mtu_maybe_forward+0x191/0x3f0
+ ip_finish_output2+0x3d1/0xe00
+ ? ip_dst_mtu_maybe_forward+0x19b/0x3f0
+ ? __pfx_ip_dst_mtu_maybe_forward+0x10/0x10
+ ? __pfx_ip_finish_output2+0x10/0x10
+ ip_output+0x140/0x4d0
+ ? __pfx_ip_output+0x10/0x10
+ ? __pfx_ip_generic_getfrag+0x10/0x10
+ ? __pfx_ip_make_skb+0x10/0x10
+ ip_send_skb+0xf5/0x110
+ udp_send_skb+0x45f/0x5e0
+ udp_sendmsg+0xc7b/0x1420
+ ? __pfx_udp_sendmsg+0x10/0x10
+ ? lock_release+0xc6/0x280
+ ? inet_autobind+0x81/0xa0
+ ? inet_send_prepare+0xfa/0x1f0
+ __sys_sendto+0x2c2/0x300
+ ? __pfx___sys_sendto+0x10/0x10
+ ? __pfx_hrtimer_nanosleep+0x10/0x10
+ ? get_timespec64+0xc0/0x120
+ ? ksys_write+0xe7/0x170
+ ? __pfx_ksys_write+0x10/0x10
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f81600d9f77
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+RSP: 002b:00007ffeedcaeba8 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 00007ffeedcaec68 RCX: 00007f81600d9f77
+RDX: 0000000000000040 RSI: 00007f815f900de0 RDI: 0000000000000004
+RBP: 00007ffeedcaebc0 R08: 00007ffeedcaece0 R09: 0000000000000010
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+ </TASK>
+
+Allocated by task 263:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ __kasan_slab_alloc+0x6e/0x70
+ kmem_cache_alloc_noprof+0x1e2/0x5b0
+ dst_alloc+0x52/0x250
+ rt_dst_alloc+0x33/0x180
+ ip_route_output_key_hash_rcu+0x714/0x1050
+ ip_route_output_key_hash+0xdc/0x1f0
+ ip_route_output_flow+0x21/0xa0
+ udp_sendmsg+0xdcd/0x1420
+ __sys_sendto+0x2c2/0x300
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+The buggy address belongs to the object at ff110000141d3600
+ which belongs to the cache rtable of size 176
+The buggy address is located 40 bytes to the right of
+ allocated 176-byte region [ff110000141d3600, ff110000141d36b0)
+
+The buggy address belongs to the physical page:
+page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xff110000141d3800 pfn:0x141d3
+flags: 0x80000000000200(workingset|node=0|zone=1)
+page_type: f5(slab)
+raw: 0080000000000200 ff11000004c62280 ff11000004c4d888 ff11000004c4d888
+raw: ff110000141d3800 0000000200100008 00000000f5000000 0000000000000000
+page dumped because: kasan: bad access detected
+
+Memory state around the buggy address:
+ ff110000141d3580: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+ ff110000141d3600: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>ff110000141d3680: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+                                                    ^
+ ff110000141d3700: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ ff110000141d3780: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc

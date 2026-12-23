@@ -1,0 +1,333 @@
+skbuff: skb_under_panic: text:ffffffff9645588a len:74 put:-14 head:ff1100000ecfc000 data:ff10ffff0ecfc010 tail:0x5a end:0x2c0 dev:lo
+
+------------[ cut here ]------------
+
+kernel BUG at net/core/skbuff.c:215!
+
+Oops: invalid opcode: 0000 [#1] SMP KASAN NOPTI
+
+CPU: 1 UID: 1000 PID: 258 Comm: python3 Not tainted 7.4.0-rc7 #1 PREEMPT(lazy)
+
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+
+RIP: 0010:skb_panic+0xc3/0xd0
+
+Code: ff 8b 4b 70 48 c7 c7 e0 b3 fd 96 41 56 4d 89 f9 41 55 41 54 55 44 8b 44 24 34 48 8b 54 24 28 48 8b 74 24 20 e8 8e b5 cb fe 90 <0f> 0b 66 66 2e 0f 1f 84 00 00 00 00 00 90 90 90 90 90 90 90 90 90
+
+RSP: 0018:ffa00000001df9e8 EFLAGS: 00010246
+
+RAX: 0000000000000084 RBX: ff1100000e0fbc80 RCX: ffffffff94d616ef
+
+RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+
+RBP: ff10ffff0ecfc010 R08: 0000000000000001 R09: fff3fc000003befa
+
+R10: ffa00000001df7d7 R11: 0000000000008000 R12: 000000000000005a
+
+R13: 00000000000002c0 R14: ff11000013736120 R15: ff1100000ecfc000
+
+FS:  00007fb07d36e140(0000) GS:ff11000105992000(0000) knlGS:0000000000000000
+
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+
+CR2: 00007fb07d544c3c CR3: 000000000e77a001 CR4: 0000000000373ef0
+
+Call Trace:
+
+ <IRQ>
+
+ ? esp_xmit+0x3aa/0x7a0
+
+ ? esp_xmit+0x3aa/0x7a0
+
+ skb_push+0x80/0x80
+
+ esp_xmit+0x3aa/0x7a0
+
+ ? __pfx_esp_xmit+0x10/0x10
+
+ ? __kasan_check_byte+0x13/0x50
+
+ ? __kasan_check_byte+0x13/0x50
+
+ ? __netif_skb_features+0x310/0x680
+
+ ? validate_xmit_xfrm+0x23a/0x720
+
+ validate_xmit_xfrm+0x661/0x720
+
+ validate_xmit_skb+0x451/0xba0
+
+ ? tc_run+0x263/0x330
+
+ ? __pfx_validate_xmit_skb+0x10/0x10
+
+ ? __pfx_tc_run+0x10/0x10
+
+ ? qdisc_pkt_len_segs_init+0x24b/0x3a0
+
+ __dev_queue_xmit+0x310/0x1fe0
+
+ ? __pfx___dev_queue_xmit+0x10/0x10
+
+ ? _find_first_zero_bit+0x2c/0x50
+
+ ? ip_output+0x140/0x4d0
+
+ ? ip_finish_output2+0xcb0/0xe00
+
+ ip_finish_output2+0x5ef/0xe00
+
+ ? __pfx_ip_dst_mtu_maybe_forward+0x10/0x10
+
+ ? __pfx_ip_finish_output2+0x10/0x10
+
+ ip_output+0x140/0x4d0
+
+ ? __pfx_ip_output+0x10/0x10
+
+ ? __pfx___call_rcu_common.constprop.0+0x10/0x10
+
+ ? find_held_lock+0x2b/0x80
+
+ ? percpu_counter_add_batch+0x27/0x110
+
+ ? lock_is_held_type+0x8f/0x100
+
+ xfrm_output_resume+0xd91/0xde0
+
+ ? __pfx_xfrm_output_resume+0x10/0x10
+
+ ? skb_checksum_help+0x1ac/0x2e0
+
+ ? xfrm_output+0x624/0xb10
+
+ xfrm4_output+0xdb/0x360
+
+ ? __pfx_xfrm4_output+0x10/0x10
+
+ ? lock_is_held_type+0x8f/0x100
+
+ ? dst_release+0x37/0x160
+
+ xfrmi_xmit+0xe97/0xed0
+
+ ? __pfx_xfrmi_xmit+0x10/0x10
+
+ ? lock_is_held_type+0x8f/0x100
+
+ dev_hard_start_xmit+0x10c/0x390
+
+ __dev_queue_xmit+0xf9f/0x1fe0
+
+ ? __pfx_try_to_wake_up+0x10/0x10
+
+ ? __update_load_avg_cfs_rq+0xae/0x530
+
+ ? __update_load_avg_cfs_rq+0xae/0x530
+
+ ? __pfx___dev_queue_xmit+0x10/0x10
+
+ ? lock_acquire+0x110/0x300
+
+ ? rcu_is_watching+0x21/0x50
+
+ ? __kasan_check_byte+0x13/0x50
+
+ ? lock_acquire+0x110/0x300
+
+ ? rcu_is_watching+0x21/0x50
+
+ ? lock_release+0x1de/0x280
+
+ ? __lock_acquire+0x570/0x1b00
+
+ tcf_mirred_to_dev+0x540/0x7f0
+
+ tcf_mirred_act+0x56c/0x9c0
+
+ ? unwind_next_frame+0x7c/0xf20
+
+ ? __pfx_tcf_mirred_act+0x10/0x10
+
+ ? unwind_next_frame+0x25e/0xf20
+
+ ? rcu_is_watching+0x21/0x50
+
+ ? update_group_capacity+0x33f/0x420
+
+ tcf_action_exec+0xc7/0x450
+
+ __tcf_classify.constprop.0+0x10d/0x3a0
+
+ tcf_classify+0x69/0x90
+
+ ? __pfx_tcf_classify+0x10/0x10
+
+ ? lock_acquire+0x110/0x300
+
+ ? rcu_is_watching+0x21/0x50
+
+ ? rcu_lockdep_current_cpu_online+0x63/0xb0
+
+ tc_run+0x263/0x330
+
+ ? __pfx_tc_run+0x10/0x10
+
+ ? __kernel_text_address+0x12/0x40
+
+ ? qdisc_pkt_len_segs_init+0x24b/0x3a0
+
+ ? lock_is_held_type+0x8f/0x100
+
+ __netif_receive_skb_core.constprop.0+0x99e/0x1890
+
+ ? __pfx_stack_trace_save+0x10/0x10
+
+ ? __pfx___netif_receive_skb_core.constprop.0+0x10/0x10
+
+ ? _find_first_zero_bit+0x2c/0x50
+
+ ? add_lock_to_list+0x2c/0x1b0
+
+ ? process_backlog+0x17f/0x890
+
+ __netif_receive_skb_one_core+0x96/0x130
+
+ ? __pfx___netif_receive_skb_one_core+0x10/0x10
+
+ ? lock_release+0xc6/0x280
+
+ process_backlog+0x27c/0x890
+
+ ? process_backlog+0xb6/0x890
+
+ __napi_poll.constprop.0+0x58/0x340
+
+ net_rx_action+0x5b9/0x720
+
+ ? __pfx_net_rx_action+0x10/0x10
+
+ ? __rcu_read_unlock+0x50/0x2d0
+
+ ? sched_balance_domains+0x210/0x6b0
+
+ ? handle_softirqs+0x15f/0x6c0
+
+ handle_softirqs+0x18a/0x6c0
+
+ ? __pfx_handle_softirqs+0x10/0x10
+
+ ? idle_cpu+0x40/0x70
+
+ ? __dev_queue_xmit+0x536/0x1fe0
+
+ do_softirq+0x46/0xa0
+
+ </IRQ>
+
+ <TASK>
+
+ __local_bh_enable_ip+0xcf/0xf0
+
+ ? __dev_queue_xmit+0x536/0x1fe0
+
+ __dev_queue_xmit+0x54b/0x1fe0
+
+ ? __pfx___dev_queue_xmit+0x10/0x10
+
+ ? lock_acquire+0x18d/0x300
+
+ ? ip_finish_output2+0x3d1/0xe00
+
+ ? find_held_lock+0x2b/0x80
+
+ ip_finish_output2+0x3d1/0xe00
+
+ ? ip_dst_mtu_maybe_forward+0x19b/0x3f0
+
+ ? __pfx_ip_dst_mtu_maybe_forward+0x10/0x10
+
+ ? __pfx_ip_finish_output2+0x10/0x10
+
+ ip_output+0x140/0x4d0
+
+ ? __pfx_ip_output+0x10/0x10
+
+ ? __pfx_ip_generic_getfrag+0x10/0x10
+
+ ? __pfx_ip_make_skb+0x10/0x10
+
+ ip_send_skb+0xf5/0x110
+
+ udp_send_skb+0x45f/0x5e0
+
+ udp_sendmsg+0xc7b/0x1420
+
+ ? __pfx_udp_sendmsg+0x10/0x10
+
+ ? lock_release+0xc6/0x280
+
+ ? inet_autobind+0x81/0xa0
+
+ ? inet_send_prepare+0xfa/0x1f0
+
+ __sys_sendto+0x2c2/0x300
+
+ ? __pfx___sys_sendto+0x10/0x10
+
+ ? find_held_lock+0x2b/0x80
+
+ ? lock_release+0xc6/0x280
+
+ __x64_sys_sendto+0x76/0x90
+
+ do_syscall_64+0xfc/0x5f0
+
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+RIP: 0033:0x7fb07d49af77
+
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+
+RSP: 002b:00007fffa3036528 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+
+RAX: ffffffffffffffda RBX: 00007fffa30365e8 RCX: 00007fb07d49af77
+
+RDX: 000000000000000c RSI: 00007fb07cc970b0 RDI: 0000000000000003
+
+RBP: 00007fffa3036540 R08: 00007fffa3036660 R09: 0000000000000010
+
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+
+ </TASK>
+
+Modules linked in:
+
+---[ end trace 0000000000000000 ]---
+
+RIP: 0010:skb_panic+0xc3/0xd0
+
+Code: ff 8b 4b 70 48 c7 c7 e0 b3 fd 96 41 56 4d 89 f9 41 55 41 54 55 44 8b 44 24 34 48 8b 54 24 28 48 8b 74 24 20 e8 8e b5 cb fe 90 <0f> 0b 66 66 2e 0f 1f 84 00 00 00 00 00 90 90 90 90 90 90 90 90 90
+
+RSP: 0018:ffa00000001df9e8 EFLAGS: 00010246
+
+RAX: 0000000000000084 RBX: ff1100000e0fbc80 RCX: ffffffff94d616ef
+
+RDX: 0000000000000000 RSI: 0000000000000000 RDI: 0000000000000000
+
+RBP: ff10ffff0ecfc010 R08: 0000000000000001 R09: fff3fc000003befa
+
+R10: ffa00000001df7d7 R11: 0000000000008000 R12: 000000000000005a
+
+R13: 00000000000002c0 R14: ff11000013736120 R15: ff1100000ecfc000
+
+FS:  00007fb07d36e140(0000) GS:ff11000105992000(0000) knlGS:0000000000000000
+
+CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+
+CR2: 00007fb07d544c3c CR3: 000000000e77a001 CR4: 0000000000373ef0
+
+Kernel panic - not syncing: Fatal exception in interrupt

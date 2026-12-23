@@ -1,0 +1,198 @@
+BUG: KASAN: slab-out-of-bounds in ip6_rcv_core+0x1c6/0xbb0
+Read of size 8 at addr ff110000145fb7d0 by task python3/251
+
+CPU: 1 UID: 1000 PID: 251 Comm: python3 Not tainted 7.4.0-rc7 #1 PREEMPT(lazy)
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <IRQ>
+ dump_stack_lvl+0x66/0xa0
+ print_report+0xd0/0x630
+ ? ip6_rcv_core+0x1c6/0xbb0
+ ? __virt_addr_valid+0x189/0x300
+ ? ip6_rcv_core+0x1c6/0xbb0
+ kasan_report+0xe4/0x120
+ ? ip6_rcv_core+0x1c6/0xbb0
+ ip6_rcv_core+0x1c6/0xbb0
+ ? process_backlog+0x17f/0x890
+ ipv6_rcv+0xab/0x430
+ ? __pfx_ipv6_rcv+0x10/0x10
+ ? __lock_acquire+0x570/0x1b00
+ ? __pfx_ipv6_rcv+0x10/0x10
+ __netif_receive_skb_one_core+0xd6/0x130
+ ? __pfx___netif_receive_skb_one_core+0x10/0x10
+ ? lock_release+0xc6/0x280
+ process_backlog+0x27c/0x890
+ ? process_backlog+0xb6/0x890
+ __napi_poll.constprop.0+0x58/0x340
+ net_rx_action+0x5b9/0x720
+ ? __pfx_net_rx_action+0x10/0x10
+ ? rcu_core+0x811/0x1390
+ ? lock_acquire+0x18d/0x300
+ ? clockevents_program_event+0x140/0x3f0
+ ? handle_softirqs+0x15f/0x6c0
+ ? rcu_is_watching+0x21/0x50
+ ? trace_hardirqs_off+0x67/0x110
+ handle_softirqs+0x18a/0x6c0
+ ? __pfx_handle_softirqs+0x10/0x10
+ ? idle_cpu+0x40/0x70
+ ? __dev_queue_xmit+0x536/0x1fe0
+ do_softirq+0x46/0xa0
+ </IRQ>
+ <TASK>
+ __local_bh_enable_ip+0xcf/0xf0
+ ? __dev_queue_xmit+0x536/0x1fe0
+ __dev_queue_xmit+0x54b/0x1fe0
+ ? __might_fault+0x67/0xb0
+ ? lock_release+0xc6/0x280
+ ? __might_fault+0x67/0xb0
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? _copy_from_iter+0x161/0x980
+ ? alloc_buf.isra.0+0x7d/0x110
+ ? __pfx__copy_from_iter+0x10/0x10
+ ? sock_alloc_send_pskb+0x48a/0x4c0
+ ? packet_parse_headers+0x2b8/0x370
+ ? packet_parse_headers+0x2b8/0x370
+ ? packet_parse_headers+0x125/0x370
+ ? __pfx_packet_parse_headers+0x10/0x10
+ ? skb_copy_datagram_from_iter+0x87/0x2e0
+ packet_sendmsg+0xd56/0x23a0
+ ? __might_fault+0x67/0xb0
+ ? __pfx_packet_sendmsg+0x10/0x10
+ ? build_sched_domains+0xc10/0x29f0
+ ? __might_fault+0x67/0xb0
+ __sys_sendto+0x2cf/0x300
+ ? __pfx___sys_sendto+0x10/0x10
+ ? sock_ioctl+0x32f/0x480
+ ? ksys_write+0xe7/0x170
+ ? __pfx_ksys_write+0x10/0x10
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f2d3e708f77
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+RSP: 002b:00007ffc0136bca8 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 00007ffc0136bd68 RCX: 00007f2d3e708f77
+RDX: 000000000000004a RSI: 00007f2d3e08f850 RDI: 0000000000000003
+RBP: 00007ffc0136bcc0 R08: 00007ffc0136bde0 R09: 0000000000000014
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+ </TASK>
+
+Allocated by task 251:
+ kasan_save_stack+0x33/0x60
+ kasan_save_track+0x14/0x40
+ __kasan_slab_alloc+0x6e/0x70
+ kmem_cache_alloc_noprof+0x1e2/0x5b0
+ dst_alloc+0x52/0x250
+ rt_dst_alloc+0x33/0x180
+ ip_route_output_key_hash_rcu+0x714/0x1050
+ ip_route_output_key_hash+0xdc/0x1f0
+ ip_route_output_flow+0x21/0xa0
+ vrf_xmit+0x618/0x9f0
+ dev_hard_start_xmit+0x10c/0x390
+ __dev_queue_xmit+0xf9f/0x1fe0
+ packet_sendmsg+0xd56/0x23a0
+ __sys_sendto+0x2cf/0x300
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+
+The buggy address belongs to the object at ff110000145fb700
+ which belongs to the cache rtable of size 176
+The buggy address is located 32 bytes to the right of
+ allocated 176-byte region [ff110000145fb700, ff110000145fb7b0)
+
+The buggy address belongs to the physical page:
+page: refcount:0 mapcount:0 mapping:0000000000000000 index:0xff110000145fb800 pfn:0x145fb
+flags: 0x80000000000200(workingset|node=0|zone=1)
+page_type: f5(slab)
+raw: 0080000000000200 ff110000043f1280 ff110000043db888 ff110000043db888
+raw: ff110000145fb800 0000000200100008 00000000f5000000 0000000000000000
+page dumped because: kasan: bad access detected
+
+Memory state around the buggy address:
+ ff110000145fb680: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+ ff110000145fb700: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+>ff110000145fb780: 00 00 00 00 00 00 fc fc fc fc fc fc fc fc fc fc
+                                                 ^
+ ff110000145fb800: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+ ff110000145fb880: fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc fc
+
+BUG: KASAN: null-ptr-deref in ip6_rcv_core+0x1dd/0xbb0
+Read of size 8 at addr 0000000000000000 by task python3/251
+
+CPU: 1 UID: 1000 PID: 251 Comm: python3 Tainted: G    B               7.4.0-rc7 #1 PREEMPT(lazy)
+Tainted: [B]=BAD_PAGE
+Hardware name: Bochs Bochs, BIOS Bochs 01/01/2011
+Call Trace:
+ <IRQ>
+ dump_stack_lvl+0x66/0xa0
+ kasan_report+0xe4/0x120
+ ? ip6_rcv_core+0x1dd/0xbb0
+ ip6_rcv_core+0x1dd/0xbb0
+ ? process_backlog+0x17f/0x890
+ ipv6_rcv+0xab/0x430
+ ? __pfx_ipv6_rcv+0x10/0x10
+ ? __lock_acquire+0x570/0x1b00
+ ? __pfx_ipv6_rcv+0x10/0x10
+ __netif_receive_skb_one_core+0xd6/0x130
+ ? __pfx___netif_receive_skb_one_core+0x10/0x10
+ ? lock_release+0xc6/0x280
+ process_backlog+0x27c/0x890
+ ? process_backlog+0xb6/0x890
+ __napi_poll.constprop.0+0x58/0x340
+ net_rx_action+0x5b9/0x720
+ ? __pfx_net_rx_action+0x10/0x10
+ ? rcu_core+0x811/0x1390
+ ? lock_acquire+0x18d/0x300
+ ? clockevents_program_event+0x140/0x3f0
+ ? handle_softirqs+0x15f/0x6c0
+ ? rcu_is_watching+0x21/0x50
+ ? trace_hardirqs_off+0x67/0x110
+ handle_softirqs+0x18a/0x6c0
+ ? __pfx_handle_softirqs+0x10/0x10
+ ? idle_cpu+0x40/0x70
+ ? __dev_queue_xmit+0x536/0x1fe0
+ do_softirq+0x46/0xa0
+ </IRQ>
+ <TASK>
+ __local_bh_enable_ip+0xcf/0xf0
+ ? __dev_queue_xmit+0x536/0x1fe0
+ __dev_queue_xmit+0x54b/0x1fe0
+ ? __might_fault+0x67/0xb0
+ ? lock_release+0xc6/0x280
+ ? __might_fault+0x67/0xb0
+ ? __pfx___dev_queue_xmit+0x10/0x10
+ ? _copy_from_iter+0x161/0x980
+ ? alloc_buf.isra.0+0x7d/0x110
+ ? __pfx__copy_from_iter+0x10/0x10
+ ? sock_alloc_send_pskb+0x48a/0x4c0
+ ? packet_parse_headers+0x2b8/0x370
+ ? packet_parse_headers+0x2b8/0x370
+ ? packet_parse_headers+0x125/0x370
+ ? __pfx_packet_parse_headers+0x10/0x10
+ ? skb_copy_datagram_from_iter+0x87/0x2e0
+ packet_sendmsg+0xd56/0x23a0
+ ? __might_fault+0x67/0xb0
+ ? __pfx_packet_sendmsg+0x10/0x10
+ ? build_sched_domains+0xc10/0x29f0
+ ? __might_fault+0x67/0xb0
+ __sys_sendto+0x2cf/0x300
+ ? __pfx___sys_sendto+0x10/0x10
+ ? sock_ioctl+0x32f/0x480
+ ? ksys_write+0xe7/0x170
+ ? __pfx_ksys_write+0x10/0x10
+ __x64_sys_sendto+0x76/0x90
+ do_syscall_64+0xfc/0x5f0
+ entry_SYSCALL_64_after_hwframe+0x77/0x7f
+RIP: 0033:0x7f2d3e708f77
+Code: c7 c0 ff ff ff ff eb be 66 2e 0f 1f 84 00 00 00 00 00 90 f3 0f 1e fa 80 3d d5 f0 0d 00 00 41 89 ca 74 10 b8 2c 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 69 c3 55 48 89 e5 53 48 83 ec 38 44 89 4d d0
+RSP: 002b:00007ffc0136bca8 EFLAGS: 00000202 ORIG_RAX: 000000000000002c
+RAX: ffffffffffffffda RBX: 00007ffc0136bd68 RCX: 00007f2d3e708f77
+RDX: 000000000000004a RSI: 00007f2d3e08f850 RDI: 0000000000000003
+RBP: 00007ffc0136bcc0 R08: 00007ffc0136bde0 R09: 0000000000000014
+R10: 0000000000000000 R11: 0000000000000202 R12: 0000000000000000
+R13: 0000000000000000 R14: 0000000000000000 R15: 00000000004d0613
+ </TASK>
+
+Kernel panic - not syncing: Fatal exception in interrupt
